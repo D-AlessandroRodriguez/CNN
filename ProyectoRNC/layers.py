@@ -1,12 +1,13 @@
 import numpy as np
 
-# ==========================================================
-# UTILIDADES DE VECTORIZACIÓN (IM2COL / COL2IM)
-# Estas funciones permiten a NumPy hacer las operaciones 100x más rápido
-# ==========================================================
-LAMBDA = 0.001
-
-"""Convierte un array 4D (N, C, H, W) en una matriz 2D (columna)"""
+""" 
+    UTILIDADES DE VECTORIZACIÓN (IM2COL / COL2IM)
+    Estas funciones permiten a NumPy hacer las operaciones más rápido
+"""
+LAMBDA = 0.002
+"""
+    Convierte un array 4D (N, C, H, W) en una matriz 2D (columna)
+"""
 def im2col(X, filter_h, filter_w, stride=1, pad=0):
     N, C, H, W = X.shape
     out_h = (H + 2 * pad - filter_h) // stride + 1
@@ -33,7 +34,9 @@ def im2col(X, filter_h, filter_w, stride=1, pad=0):
     col = col.transpose(0, 4, 5, 1, 2, 3).reshape(N * out_h * out_w, -1)
     return col
 
-"""Convierte una matriz 2D (columna) de vuelta a un array 4D (N, C, H, W)"""
+"""
+    Convierte una matriz 2D (columna) de vuelta a un array 4D (N, C, H, W)
+"""
 def col2im(cols, X_shape, filter_h, filter_w, stride=1, pad=0):
     N, C, H, W = X_shape
     out_h = (H + 2 * pad - filter_h) // stride + 1
@@ -57,9 +60,6 @@ def col2im(cols, X_shape, filter_h, filter_w, stride=1, pad=0):
         return img[:, :, pad:H+pad, pad:W+pad]
     return img
 
-# ==========================================================
-# CLASES DE CAPAS OPTIMIZADAS
-# ==========================================================
 
 class Conv2D:
     def __init__(self, in_c, out_c, kernel_size, stride=1, padding=0):
@@ -187,8 +187,9 @@ class Pool2D:
         
         return dX
 
-# La capa ReLU y Affine no requieren cambios de vectorización tan drásticos
-# Las mantendremos sin cambios si ya funcionan bien.
+"""
+    la capa de fully conected
+"""
 class ReLU:
     def forward(self, X):
         self.mask = (X <= 0)

@@ -3,25 +3,18 @@ import pickle
 from PIL import Image
 import os
 import matplotlib.pyplot as plt
-
-# ==========================================================
-# IMPORTACIONES CORREGIDAS PARA EL NUEVO LAYERS.PY
-# ==========================================================
 from layers import Conv2D, Pool2D, ReLU, Affine 
-
-# Nota: El módulo data_loader no está siendo usado directamente aquí,
-# pero se mantiene si lo necesitas para otras utilidades.
 from data_loader import load_dataset 
 
 class VisualCNN:
-    def __init__(self, input_shape, n_classes=6): # <-- Usamos 100x100 como default
+    def __init__(self, input_shape, n_classes=6):
         self.in_c, self.in_h, self.in_w = input_shape
         self.n_classes = n_classes
         
         # --- CÁLCULO DINÁMICO DE LA DIMENSIÓN DE ENTRADA DEL FC (CRÍTICO) ---
         final_h = int(self.in_h / 4)
         final_w = int(self.in_w / 4)
-        final_channels = 32 ############ el valor anterior era de 32
+        final_channels = 8 ############ el valor anterior era de 32
         fc_input_size = final_channels * final_h * final_w
         
         # --- ARQUITECTURA CNN ---
@@ -32,7 +25,7 @@ class VisualCNN:
             Pool2D(pool_size=(2,2), stride=2), 
             
             # CAPA 2: Conv(16, 32) -> ReLU -> Pool(2x2)
-            Conv2D(16, 32, kernel_size=3, padding=1), 
+            Conv2D(16, 8, kernel_size=3, padding=1), 
             ReLU(),
             Pool2D(pool_size=(2,2), stride=2), 
             

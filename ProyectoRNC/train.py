@@ -8,18 +8,14 @@ from model import VisualCNN
 
 
 def train_model(DATA_PATH, MODEL_PATH, IMG_SIZE, N_CLASSES):
-    LR = 0.001
+    LR = 0.0005
     BATCH_SIZE = 32 ####8 valor anterior
-    EPOCHS = 15
-    MAX_IMGS_PER_CLASS = 1300
+    EPOCHS = 30
+    MAX_IMGS_PER_CLASS = 1000
 
-    print('='*60)
     print('INICIANDO ENTRENAMIENTO FINAL - PROYECTO CNN')
-    print('='*60)
     
-    # 1. Cargar Datos y Dividir (El mismo proceso que antes)
-    # ... (Mantener todo el código de carga y división de datos) ...
-    # ---------------------------------------------------------------
+    # Cargar Datos y Dividir (El mismo proceso que antes)
     print('Cargando imágenes...')
     start_load = time.time()
     X_full, y_full = load_dataset(DATA_PATH, IMG_SIZE, max_images=MAX_IMGS_PER_CLASS)
@@ -39,19 +35,17 @@ def train_model(DATA_PATH, MODEL_PATH, IMG_SIZE, N_CLASSES):
     print(f'Datos Entrenamiento: {len(X_train)}')
     print(f'Datos Validación:   {len(X_val)}')
     
-    # 2. Instanciar Modelo
+    # Instancia del modelo
     cnn = VisualCNN(input_shape=(1, IMG_SIZE[0], IMG_SIZE[1]), n_classes=N_CLASSES)
     
-    # 3. Bucle de Entrenamiento
-    # ... (Mantener todo el bucle 'for ep in range(EPOCHS):' intacto) ...
-    # ---------------------------------------------------------------
+    # Bucle de entrenamiento
     train_loss_history = []
     val_acc_history = []
     print(f'\nEntrenando por {EPOCHS} épocas...')
     
     start_train = time.time()
     for ep in range(EPOCHS):
-        # --- ENTRENAMIENTO descenso del gradiente estocastico---
+        # ENTRENAMIENTO descenso del gradiente estocastico
         perm = np.random.permutation(len(X_train))
         X_train = X_train[perm]
         y_train = y_train[perm]
@@ -90,12 +84,10 @@ def train_model(DATA_PATH, MODEL_PATH, IMG_SIZE, N_CLASSES):
     total_time = time.time() - start_train
     print(f'Entrenamiento finalizado en {total_time/60:.1f} minutos.')
     
-    # 4. Guardar Modelo
+    # se guardar el modelo
     cnn.save_model(MODEL_PATH)
     
-    # 5. Gráficas
-    # ... (Mantener el código de las gráficas intacto) ...
-    # ---------------------------------------------------------------
+    # Gráficas
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
     ax1.plot(train_loss_history, 'r-o')
     ax1.set_title('Error de Entrenamiento (Loss)')
