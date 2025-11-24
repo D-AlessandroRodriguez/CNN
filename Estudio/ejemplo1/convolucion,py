@@ -1,0 +1,96 @@
+class Conv2D:
+    def __init__(self, filters, kernel_size, input_shape=None, stride=1, padding=0):
+        self.filters = filters
+        self.kernel_size = kernel_size
+        self.stride = stride
+        self.padding = padding
+        self.input_shape = input_shape
+        
+        if input_shape:
+            self._inicializar_pesos()
+    
+    def _inicializar_pesos(self):
+        # Xavier initialization
+        fan_in = self.kernel_size * self.kernel_size * self.input_shape[2]
+        fan_out = self.kernel_size * self.kernel_size * self.filters
+        
+        self.W = np.random.randn(
+            self.kernel_size, self.kernel_size, self.input_shape[2], self.filters
+        ) * np.sqrt(2.0 / (fan_in + fan_out))
+        
+        self.b = np.zeros((1, 1, 1, self.filters))
+    
+    def forward(self, X):
+        self.X = X
+        batch_size, h_in, w_in, c_in = X.shape
+        
+        # Calcular dimensiones de salida
+        h_out = (h_in + 2*self.padding - self.kernel_size) // self.stride + 1
+        w_out = (w_in + 2*self.padding - self.kernel_size) // self.stride + 1
+        
+        # Aplicar padding si es necesario
+        if self.padding > 0:
+            X_padded = np.pad(X, ((0,0), (self.padding,self.padding), 
+                                (self.padding,self.padding), (0,0)), mode='constant')
+        else:
+            X_padded = X
+        
+        # Inicializar output
+        self.output = np.zeros((batch_size, h_out, w_out, self.filters))
+        
+        # Convolución
+        for i in range(h_out):
+            for j in range(w_out):
+                h_start = i * self.stride
+                h_end = h_start + self.kernel_size
+                w_start = j * self.stride
+                w_end = w_start + self.kernel_size
+                
+                # Extraer región
+                region = X_padded[:, h_start:h_end, w_start:w_end, :]
+                
+                # Aplicar filtros
+                for f in range(self.filters):
+                    self.output[:, i, j, f] = np.sum(
+                        region * self.W[:, :, :, f], axis=(1, 2, 3)
+                    ) + self.b[0, 0, 0, f]
+        
+        return self.output
+    
+    def backward(self, dL_doutput, learning_rate):
+        batch_size, h_out, w_out, c_out = dL_doutput.shape
+        _, h_in, w_in, c_in = self.X.shape
+        
+        # Gradientes
+        dL_dW = np.zeros_like(self.W)
+        dL_db = np.zeros_like(self.b)
+        dL_dX_prev = np.zeros_like(self.X)
+        
+        # Backpropagation para convolución
+        for i in range(h_out):
+            for j in range(w_out):
+                h_start = i * self.stride
+                h_end = h_start + self.kernel_size
+                w_start = j * self.stride
+                w_end = w_start + self.kernel_size
+                
+                for f in range(self.filters):
+                    # Gradiente para pesos
+                    region = self.X[:, h_start:h_end, w_start:w_end, :]
+                    dL_dW[:, :, :, f] += np.sum(
+                        region * dL_doutput[:, i:i+1, j:j+1, f:f+1], axis=0
+                    )
+                    
+                    # Gradiente para bias
+                    dL_db[:, :, :, f] += np.sum(dL_doutput[:, i, j, f])
+                    
+                    # Gradiente para entrada anterior
+                    dL_dX_prev[:, h_start:h_end, w_start:w_end, :] += (
+                        self.W[:, :, :, f] * dL_doutput[:, i:i+1, j:j+1, f:f+1]
+                    )
+        
+        # Actualizar pesos
+        self.W -= learning_rate * dL_dW / batch_size
+        self.b -= learning_rate * dL_db / batch_size
+        
+        return dL_dX_prev
